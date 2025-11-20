@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Administrador | Donaciones</title>
+    <style>
+        body { font-family: Arial; background: #f8f9fa; margin: 0; }
+        header { background: #0074D9; color: #fff; padding: 20px; text-align: center; }
+        .contenido {
+            max-width: 900px;
+            margin: 30px auto;
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px #ccc;
+            padding: 30px;
+        }
+        h2 { color: #0074D9; margin-top: 0; }
+        #seccion-donaciones h2 {
+            font-size: 20px;
+            margin-top: 40px;
+            color: #333;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+        }
+        th, td {
+            border: 1px solid #ccc;
+            padding: 8px;
+            text-align: left;
+        }
+        th { background: #eaf6ff; }
+        tr:nth-child(even) { background: #f4f8fb; }
+        .form-admin {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .form-admin input, .form-admin button {
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+        .form-admin input { flex: 1 1 180px; }
+        .form-admin button {
+            background: #0074D9;
+            color: #fff;
+            border: none;
+            cursor: pointer;
+        }
+        .form-admin button:hover { background: #005fa3; }
+        #seccion-donaciones {
+            transition: opacity 0.3s ease;
+        }
+        .btn-inicio {
+            margin-bottom: 20px;
+        }
+        .btn-inicio button {
+            background-color: #0074D9;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .btn-inicio button:hover {
+            background-color: #005fa3;
+        }
+
+
+.msg.success {
+    background: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+    padding: 10px;
+    border-radius: 5px;
+    margin-bottom: 20px;
+    font-weight: bold;
+}
+.msg.error {
+    background: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+    padding: 10px;
+    border-radius: 5px;
+    margin-bottom: 20px;
+    font-weight: bold;
+}
+
+
+    </style>
+</head>
+<body>
+<header>
+    <h1>Administrador | Donaciones</h1>
+</header>
+
+<div class="contenido">
+    <div class="btn-inicio">
+        <button onclick="window.location.href='/admin'">Inicio</button>
+    </div>
+
+    <h2 id="titulo-form">{{ 'Modificar Donación' if donacion_modificar else 'Añadir Donación' }}</h2>
+
+ {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    {% for category, message in messages %}
+      <div class="msg {{ category }}">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
+{% endwith %}
+
+    <!-- Formulario principal -->
+    <form class="form-admin" method="POST" action="{{ '/admin/donaciones/modificar' if donacion_modificar else '/admin/donaciones/create' }}" onsubmit="return validarAdminDonacionForm(this);">
+    <form class="form-admin" method="POST" action="..." onsubmit="return validarAdminDonacionForm(this);">    
+        {% if donacion_modificar %}
+            <input type="hidden" name="id" value="{{ donacion_modificar.id }}">
+        {% endif %}
+
+        <!-- Campos -->
+         
+       <input type="number" name="id" placeholder="ID (opcional)" min="1" max="999999"
+       value="{{ donacion_modificar.id if donacion_modificar else '' }}">
+        <input type="text" name="nom_usuario" placeholder="Nombre o Alias" value="{{ donacion_modificar.usuario.nombre if donacion_modificar and donacion_modificar.usuario else '' }}" maxlength="80" required>
+        <input type="text" name="categoria" placeholder="Categoría" value="{{ donacion_modificar.categoria if donacion_modificar else '' }}" maxlength="50" required>
+        <input type="text" name="descripcion" placeholder="Descripción" value="{{ donacion_modificar.descripcion if donacion_modificar else '' }}" maxlength="500">
+        <input type="text" name="marca" placeholder="Marca" value="{{ donacion_modificar.marca if donacion_modificar else '' }}" maxlength="50">
+        <input type="number" name="cantidad" placeholder="Cantidad" value="{{ donacion_modificar.cantidad if donacion_modificar else '' }}" min="1" max="999999">
+        <input type="text" name="unidad_medicion" placeholder="Unidad de medición" value="{{ donacion_modificar.unidad_medicion if donacion_modificar else '' }}" maxlength="20">
+
+        <button type="submit">{{ 'Guardar cambios' if donacion_modificar else 'Crear/Añadir' }}</button>
+        
+        <button type="button" onclick="cancelarModificacion()">Cancelar modificación</button>
+        
+        
+    </form>
+
+
+    <!-- Sección de donaciones -->
+    <div id="seccion-donaciones">
+        <h2>Donaciones registradas</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nombre/Alias</th>
+                    <th>Categoría</th>
+                    <th>Descripción</th>
+                    <th>Marca</th>
+                    <th>Cantidad</th>
+                    <th>Unidad</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for donacion in donaciones %}
+                <tr>
+                    <td>{{ donacion.id }}</td>
+                    <td>{{ donacion.usuario.nombre if donacion.usuario else donacion.nom_usuario }}</td>
+                    <td>{{ donacion.categoria }}</td>
+                    <td>{{ donacion.descripcion }}</td>
+                    <td>{{ donacion.marca }}</td>
+                    <td>{{ donacion.cantidad }}</td>
+                    <td>{{ donacion.unidad_medicion }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Sección de Modificar Donación -->
+    <div style="margin-top:40px; padding-top:24px; border-top:2px solid #eaf6ff;">
+        <h2 style="color:#0074D9;">Modificar Donación</h2>
+        <form method="GET" action="/admin/donaciones/modificar" style="max-width:500px; margin-bottom:16px; display:flex; gap:8px;">
+            <input type="number" name="id_modificar" placeholder="ID de la donación" style="flex:1;">
+            <button type="submit" style="background-color:#0074D9; color:white; padding:10px 20px; border:none; border-radius:5px;">Buscar</button>
+        </form>
+
+        {% if mostrar_formulario_modificar %}
+        <div id="form-modificar" style="max-width:600px; background:#f4f8fb; padding:20px; border-radius:8px;">
+            <form method="POST" action="/admin/donaciones/modificar">
+                <input type="number" name="id" placeholder="ID (opcional)" min="1" max="999999"
+                value="{{ donacion_modificar.id }}">
+
+                <label>Nombre/Alias:</label>
+                <input type="text" name="nom_usuario" value="{{ donacion_modificar.usuario.nombre if donacion_modificar.usuario else donacion_modificar.nom_usuario }}" required>
+                <label>Categoría:</label>
+                <input type="text" name="categoria" value="{{ donacion_modificar.categoria }}" required>
+                <label>Descripción:</label>
+                <input type="text" name="descripcion" value="{{ donacion_modificar.descripcion }}">
+                <label>Marca:</label>
+                <input type="text" name="marca" value="{{ donacion_modificar.marca }}">
+                <label>Cantidad:</label>
+                <input type="number" name="cantidad" value="{{ donacion_modificar.cantidad }}">
+                <label>Unidad de medición:</label>
+                <input type="text" name="unidad_medicion" value="{{ donacion_modificar.unidad_medicion }}">
+                <button type="submit" onclick="return confirm('¿Seguro que deseas modificar esta donación?')" style="background-color:#0074D9; color:white; padding:10px 20px; border:none; border-radius:5px; margin-top:12px;">Modificar</button>
+            </form>
+        </div>
+        {% endif %}
+    </div>
+
+<!-- Sección de Eliminar Donación -->
+<div style="margin-top:40px; padding-top:24px; border-top:2px solid #eaf6ff;">
+    <h2 style="color:#0074D9; margin-bottom:16px;">Eliminar Donación</h2>
+    <form method="POST" action="/admin/donaciones/eliminar" style="max-width:500px; display:flex; gap:12px; align-items:center;">
+        <input type="number" name="id" placeholder="ID de la donación" required
+               style="flex:1; padding:10px; border:1px solid #ccc; border-radius:5px;">
+        <button type="submit"
+                onclick="return confirm('¿Estás segura de eliminar esta donación?')"
+                style="background-color:#dc3545; color:white; padding:10px 20px; border:none; border-radius:5px;">
+            Eliminar
+        </button>
+    </form>
+</div>
+
+
+
+
+
+
+
+<script>
+function cancelarModificacion() {
+    // Limpia visualmente
+    const form = document.querySelector('.form-admin');
+    if (form) {
+        form.querySelectorAll('input:not([type="hidden"]), select, textarea').forEach(el => el.value = '');
+    }
+
+    const idField = form.querySelector('input[name="id"]');
+    if (idField) idField.remove();
+
+    const submitBtn = form.querySelector('button[type="submit"]');
+    if (submitBtn) submitBtn.textContent = 'Crear/Añadir';
+
+    const titulo = document.getElementById('titulo-form');
+    if (titulo) titulo.textContent = 'Añadir Donación';
+
+    const seccion = document.getElementById('seccion-donaciones');
+    if (seccion) {
+        seccion.style.display = 'block';
+        seccion.style.opacity = '1';
+    }
+
+    const formResaltado = document.getElementById('form-modificar');
+    if (formResaltado) {
+        formResaltado.style.display = 'none';
+    }
+
+    window.location.href = '/admin/donaciones';
+}
+
+
+</script>
+
+<script>
+function validarAdminDonacionForm(form) {
+    let mensajes = [];
+
+    const nom_usuario = form.nom_usuario.value.trim();
+    const categoria = form.categoria.value.trim();
+    const descripcion = form.descripcion.value.trim();
+    const marca = form.marca.value.trim();
+    const cantidad = form.cantidad.value.trim();
+    const unidad_medicion = form.unidad_medicion.value.trim();
+
+    // Validaciones de campos obligatorios
+    if (!nom_usuario) mensajes.push('El nombre o alias es obligatorio.');
+    else if (nom_usuario.length > 80) mensajes.push('El nombre o alias no debe superar los 80 caracteres.');
+
+    if (!categoria) mensajes.push('La categoría es obligatoria.');
+    else if (categoria.length > 50) mensajes.push('La categoría no debe superar los 50 caracteres.');
+
+    if (!descripcion) mensajes.push('La descripción es obligatoria.');
+    else if (descripcion.length > 500) mensajes.push('La descripción no debe superar los 500 caracteres.');
+
+    if (!marca) mensajes.push('La marca es obligatoria.');
+    else if (marca.length > 50) mensajes.push('La marca no debe superar los 50 caracteres.');
+
+    if (!unidad_medicion) mensajes.push('La unidad de medición es obligatoria.');
+    else if (unidad_medicion.length > 20) mensajes.push('La unidad de medición no debe superar los 20 caracteres.');
+
+    if (!cantidad) {
+        mensajes.push('La cantidad es obligatoria.');
+    } else {
+        if (!/^\d+$/.test(cantidad)) {
+            mensajes.push('La cantidad debe ser un número entero positivo.');
+        } else {
+            const cantidadNum = parseInt(cantidad);
+            if (cantidadNum < 1 || cantidadNum > 999999) {
+                mensajes.push('La cantidad debe estar entre 1 y 999999.');
+            }
+        }
+    }
+
+    // Mostrar errores si existen
+    if (mensajes.length > 0) {
+        alert(mensajes.join('\n'));
+        return false;
+    }
+
+    return true;
+}
+</script>
+</body>
+</html>

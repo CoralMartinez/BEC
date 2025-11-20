@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Administrador | Programas</title>
+    <style>
+        body { font-family: Arial; background: #f8f9fa; margin: 0; }
+        header { background: #0074D9; color: #fff; padding: 20px; text-align: center; }
+        .contenido { max-width: 900px; margin: 30px auto; background: #fff; border-radius: 10px; box-shadow: 0 2px 8px #ccc; padding: 30px; }
+        h2 { color: #0074D9; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 30px; }
+        th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+        th { background: #eaf6ff; }
+        tr:nth-child(even) { background: #f4f8fb; }
+        .form-admin { display: flex; flex-wrap: wrap; gap: 20px; margin-bottom: 20px; }
+        .form-admin input, .form-admin button { padding: 10px; border-radius: 5px; border: 1px solid #ccc; }
+        .form-admin input { flex: 1 1 180px; }
+        .form-admin button { background: #0074D9; color: #fff; border: none; cursor: pointer; }
+        .form-admin button:hover { background: #005fa3; }
+        .acciones-btns button { margin-right: 6px; }
+        .msg { margin: 10px 0; padding: 10px; border-radius: 5px; font-size: 15px; }
+        .msg.success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .msg.error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Administrador | Programas</h1>
+    </header>
+    <div class="contenido">
+        <div style="display:flex; justify-content:flex-start; max-width:900px; margin:0 auto 16px auto;">
+            <button onclick="window.location.href='/admin'" style="background-color:#0074D9; color:white; padding:10px 20px; border:none; border-radius:5px;">Inicio</button>
+        </div>
+        <h2>Gestión de Programas de Voluntariado</h2>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="msg {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        <form class="form-admin" method="POST" action="/admin/programas/create">
+            <input type="number" name="id" placeholder="ID (opcional para crear)">
+            <input type="text" name="nombre_org" placeholder="Organización/Empresa" maxlength="80">
+            <input type="text" name="nombre_programa" placeholder="Nombre del Programa" maxlength="80">
+            <input type="text" name="descripcion" placeholder="Descripción" maxlength="500">
+            <input type="text" name="ubicacion" placeholder="Ubicación" maxlength="100">
+            <input type="date" name="fecha_evento">
+            <input type="text" name="horario_evento" placeholder="Horario">
+            <input type="text" name="limite_participantes" placeholder="¿Hay límite? (si/no)" maxlength="2">
+            <input type="number" name="num_participantes" placeholder="Máx. participantes">
+            <button type="submit">Crear/Actualizar</button>
+        </form>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Organización</th>
+                    <th>Programa</th>
+                    <th>Descripción</th>
+                    <th>Ubicación</th>
+                    <th>Fecha</th>
+                    <th>Horario</th>
+                    <th>Límite</th>
+                    <th>Máx.</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for programa in programas %}
+                <tr>
+                    <td>{{ programa.id }}</td>
+                    <td>{{ programa.nombre_org }}</td>
+                    <td>{{ programa.nombre_programa }}</td>
+                    <td>{{ programa.descripcion }}</td>
+                    <td>{{ programa.ubicacion }}</td>
+                    <td>{{ programa.fecha_evento }}</td>
+                    <td>{{ programa.horario_evento }}</td>
+                    <td>{{ programa.limite_participantes }}</td>
+                    <td>{{ programa.num_participantes }}</td>
+                    <td class="acciones-btns">
+                        <form method="POST" action="/admin/programas/edit" style="display:inline;">
+                            <input type="hidden" name="id" value="{{ programa.id }}">
+                            <button type="submit">Editar</button>
+                        </form>
+                        <form method="POST" action="/admin/programas/delete" style="display:inline;">
+                            <input type="hidden" name="id" value="{{ programa.id }}">
+                            <button type="submit" onclick="return confirm('¿Eliminar programa?')">Eliminar</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Donaciones</title>
+    <style>
+        body { font-family: Arial; background-color: #ffffff; margin: 0; padding: 0; }
+        header { background-color: #0074D9; color: white; padding: 20px; text-align: center; }
+        .contenido { padding: 30px; text-align: center; }
+        form {
+            margin-top: 30px;
+            text-align: left;
+            max-width: 600px;
+            margin: auto;
+        }
+        form input, form button {
+            width: 100%; padding: 10px; margin: 8px 0;
+        }
+        form textarea {
+            width: 100%; padding: 10px; margin: 8px 0; 
+            font-family: Arial, sans-serif; resize: vertical;
+        }
+        form button {
+            background-color: #0074D9; color: white; border: none; border-radius: 5px; cursor: pointer;
+        }
+        .botones-nav {
+            display: flex;
+            justify-content: flex-start;
+            align-items: center;
+            max-width: 600px;
+            margin: 0 auto 0 auto;
+            padding-bottom: 32px;
+        }
+        .botones-nav button {
+            background-color: #0074D9; color: white; padding: 10px 20px; margin: 10px; border: none; border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1 style="margin:0;">Donaciones</h1>
+    </header>
+    <div class="contenido">
+        {% if session['admin_logged_in'] %}
+        <div style="display:flex; justify-content:flex-start; max-width:600px; margin:0 auto 16px auto;">
+            <button onclick="window.location.href='/admin'" style="background-color:#0074D9; color:white; padding:10px 20px; border:none; border-radius:5px;">Inicio</button>
+        </div>
+        {% endif %}
+        <form method="POST" id="donacionForm" style="margin-top:0;" onsubmit="return validarDonacionForm();">
+            <label style="font-weight:bold; margin-bottom:4px;">¿Cómo deseas identificarte en la donación?</label>
+            <div style="display:flex; gap:16px; margin-bottom:8px; align-items:center;">
+                <label><input type="radio" name="tipo_nombre" value="completo" onchange="toggleNombreInput()"> Nombre completo</label>
+                <label><input type="radio" name="tipo_nombre" value="alias" checked onchange="toggleNombreInput()"> Alias</label>
+            </div>
+            <input type="text" id="input_nombre_usuario" name="nom_usuario" placeholder="Alias o nombre completo" maxlength="80">
+            <input type="text" name="categoria" id="input_categoria" placeholder="Categoría *" required maxlength="50">
+            <textarea name="descripcion" placeholder="Descripción (opcional)" maxlength="500" rows="3"></textarea>
+            <input type="text" name="marca" placeholder="Marca (opcional)" maxlength="50">
+            <input type="number" name="cantidad" id="input_cantidad" placeholder="Cantidad (opcional)" min="1" max="999999" step="1">
+            <input type="text" name="unidad_medicion" placeholder="Unidad de medición (kg, litros, unidades, etc.)" maxlength="20">
+            <button type="submit">Registrar Donación</button>
+            {% if session['admin_logged_in'] %}
+                <button type="button" onclick="window.location.href='/admin'" style="background-color:#6c757d; margin-top:8px;">Regresar</button>
+            {% endif %}
+            <p style="font-size: 12px; color: #666; margin-top: 10px;">
+                * Campos obligatorios
+            </p>
+        </form>
+        <script>
+        function toggleNombreInput() {
+            const radios = document.getElementsByName('tipo_nombre');
+            const input = document.getElementById('input_nombre_usuario');
+            let selected = 'alias';
+            for (const r of radios) { if (r.checked) selected = r.value; }
+            if (selected === 'completo') {
+                input.required = true;
+                input.placeholder = 'Nombre completo';
+            } else {
+                input.required = true;
+                input.placeholder = 'Alias o apodo';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', toggleNombreInput);
+
+        function validarDonacionForm() {
+            const nombre = document.getElementById('input_nombre_usuario').value.trim();
+            const categoria = document.getElementById('input_categoria').value.trim();
+            const cantidad = document.getElementById('input_cantidad').value.trim();
+            let mensajes = [];
+            if (!nombre) mensajes.push('Debes ingresar tu alias o nombre completo.');
+            if (!categoria) mensajes.push('La categoría es obligatoria.');
+            if (cantidad && (!/^\d+$/.test(cantidad) || parseInt(cantidad) < 1 || parseInt(cantidad) > 999999)) {
+                mensajes.push('La cantidad debe ser un número entre 1 y 999999.');
+            }
+            if (mensajes.length > 0) {
+                alert(mensajes.join('\n'));
+                return false;
+            }
+            return true;
+        }
+        </script>
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div style="margin-top: 20px;">
+                    {% for category, message in messages %}
+                        {% if category == 'success' %}
+                            <div style="padding: 10px; background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; border-radius: 5px; margin: 5px;">
+                                ✅ {{ message }}
+                            </div>
+                        {% elif category == 'error' %}
+                            <div style="padding: 10px; background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; border-radius: 5px; margin: 5px;">
+                                ❌ {{ message }}
+                            </div>
+                        {% elif category == 'warning' %}
+                            <div style="padding: 10px; background-color: #fff3cd; color: #856404; border: 1px solid #ffeaa7; border-radius: 5px; margin: 5px;">
+                                ⚠️ {{ message }}
+                            </div>
+                        {% else %}
+                            <div style="padding: 10px; background-color: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; border-radius: 5px; margin: 5px;">
+                                ℹ️ {{ message }}
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+        
+    
+    </div>
+</body>
+</html>

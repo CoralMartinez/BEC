@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Administrador | Usuarios</title>
+    <style>
+        body { font-family: Arial; background: #fff; margin: 0; padding: 0; }
+        header { background: #0074D9; color: #fff; padding: 20px; text-align: center; }
+        .contenido { padding: 30px; max-width: 600px; margin: auto; }
+        form { background: #f8f9fa; padding: 24px; border-radius: 8px; box-shadow: 0 2px 8px #0001; }
+        form label { font-weight: bold; margin-top: 12px; display: block; }
+        form input, form select, form button {
+            width: 100%; padding: 10px; margin: 8px 0 16px 0; border-radius: 5px; border: 1px solid #ccc;
+        }
+        form button { background: #0074D9; color: #fff; border: none; cursor: pointer; }
+        .botones-nav { display: flex; justify-content: flex-start; gap: 10px; margin-bottom: 24px; }
+        .botones-nav button { background: #0074D9; color: #fff; border: none; border-radius: 5px; padding: 10px 20px; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Administrador | Usuarios</h1>
+    </header>
+    <div class="contenido">
+        <div class="botones-nav">
+            <button onclick="window.location.href='/admin'">Regresar</button>
+        </div>
+        <form method="POST" action="/admin/usuarios/create">
+            <label>Nombre completo *</label>
+            <input type="text" name="nombre" maxlength="100" required>
+            <label>Alias *</label>
+            <input type="text" name="alias" maxlength="50" required>
+            <label>Edad *</label>
+            <input type="number" name="edad" min="0" max="120" required>
+            <label>Género *</label>
+            <select name="genero" required>
+                <option value="">Selecciona</option>
+                <option value="Masculino">Masculino</option>
+                <option value="Femenino">Femenino</option>
+                <option value="Otro">Otro</option>
+            </select>
+            <label>Nacionalidad *</label>
+            <input type="text" name="nacionalidad" maxlength="50" required>
+            <label>País *</label>
+            <input type="text" name="pais" maxlength="50" required>
+            <label>Estado *</label>
+            <input type="text" name="estado" maxlength="50" required>
+            <label>Código Postal *</label>
+            <input type="text" name="cp" maxlength="10" required>
+            <label>Colonia</label>
+            <input type="text" name="colonia" maxlength="100">
+            <label>Calle</label>
+            <input type="text" name="calle" maxlength="100">
+            <label>Número Interior</label>
+            <input type="text" name="num_int" maxlength="10">
+            <label>Número Exterior</label>
+            <input type="text" name="num_ext" maxlength="10">
+            <label>Email *</label>
+            <input type="email" name="email" maxlength="120" required>
+            <label>Contraseña *</label>
+            <input type="password" name="password" maxlength="100" required>
+            <label>Confirmar Contraseña *</label>
+            <input type="password" name="password2" maxlength="100" required>
+            <button type="submit">Registrar Usuario</button>
+        </form>
+
+
+        <!-- Sección de Modificar Usuario -->
+        <div style="margin-top:40px; padding:24px 0; border-top:2px solid #eaf6ff;">
+            <h2 style="color:#0074D9; text-align:left;">Modificar Usuario</h2>
+            <form method="GET" action="/admin/usuarios/modificar" style="max-width:500px; margin-bottom:16px; display:flex; align-items:center; gap:8px;">
+                <input type="number" name="id_modificar" placeholder="ID del usuario" required style="width:60%; display:inline-block;">
+                <button type="submit" style="background-color:#0074D9; color:white; padding:10px 20px; border:none; border-radius:5px;">Buscar</button>
+            </form>
+            {% if usuarios_modificar is defined and _modificar is not none %}
+            <form method="POST" action="/admin/usuarios/modificar" style="max-width:600px; background:#f4f8fb; padding:20px; border-radius:8px;">
+                
+                <label>Nombre completo *</label>
+            <input type="text" name="nombre" maxlength="100" required>
+            <label>Alias *</label>
+            <input type="text" name="alias" maxlength="50" required>
+            <label>Edad *</label>
+            <input type="number" name="edad" min="0" max="120" required>
+            <label>Género *</label>
+            <select name="genero" required>
+                <option value="">Selecciona</option>
+                <option value="Masculino">Masculino</option>
+                <option value="Femenino">Femenino</option>
+                <option value="Otro">Otro</option>
+            </select>
+            <label>Nacionalidad *</label>
+            <input type="text" name="nacionalidad" maxlength="50" required>
+            <label>País *</label>
+            <input type="text" name="pais" maxlength="50" required>
+            <label>Estado *</label>
+            <input type="text" name="estado" maxlength="50" required>
+            <label>Código Postal *</label>
+            <input type="text" name="cp" maxlength="10" required>
+            <label>Colonia</label>
+            <input type="text" name="colonia" maxlength="100">
+            <label>Calle</label>
+            <input type="text" name="calle" maxlength="100">
+            <label>Número Interior</label>
+            <input type="text" name="num_int" maxlength="10">
+            <label>Número Exterior</label>
+            <input type="text" name="num_ext" maxlength="10">
+            <label>Email *</label>
+            <input type="email" name="email" maxlength="120" required>
+            <label>Contraseña *</label>
+            <input type="password" name="password" maxlength="100" required>
+            <label>Confirmar Contraseña *</label>
+            <input type="password" name="password2" maxlength="100" required>
+                
+                
+                <input type="hidden" name="id" value="{{ usuarios_modificar.id }}">
+                <label>Nombre/Alias:</label>
+                <input type="text" name="nom_usuario" value="{{ donacion_modificar.usuario.nombre if donacion_modificar.usuario else donacion_modificar.nom_usuario }}" required>
+                <label>Categoría:</label>
+                <input type="text" name="categoria" value="{{ donacion_modificar.categoria }}" required>
+                <label>Descripción:</label>
+                <input type="text" name="descripcion" value="{{ donacion_modificar.descripcion }}">
+                <label>Marca:</label>
+                <input type="text" name="marca" value="{{ donacion_modificar.marca }}">
+                <label>Cantidad:</label>
+                <input type="number" name="cantidad" value="{{ donacion_modificar.cantidad }}">
+                <label>Unidad de medición:</label>
+                <input type="text" name="unidad_medicion" value="{{ donacion_modificar.unidad_medicion }}">
+                <button type="submit" onclick="return confirm('¿Seguro que deseas modificar esta donación?')" style="background-color:#0074D9; color:white; padding:10px 20px; border:none; border-radius:5px; margin-top:12px;">Modificar</button>
+            </form>
+            {% endif %}
+        </div>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div style="margin-top: 20px;">
+                    {% for category, message in messages %}
+                        <div style="padding: 10px; background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; border-radius: 5px; margin: 5px;">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+    </div>
+</body>
+</html>
