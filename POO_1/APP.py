@@ -8,7 +8,7 @@ from sqlalchemy.exc import IntegrityError
 from urllib.parse import quote_plus
 import pyodbc
 from flask_migrate import Migrate
-
+#
 # Imprime los drivers disponibles
 print(pyodbc.drivers())
 
